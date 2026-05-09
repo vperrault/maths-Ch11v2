@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#0D1B2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maths Quest">
+<title>Maths Quest</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#2563EB;--blue2:#60A5FA;--green:#16A34A;--green2:#4ADE80;
+  --red:#DC2626;--red2:#FCA5A5;--orange:#EA580C;--orange2:#FB923C;
+  --purple:#7C3AED;--purple2:#C4B5FD;
+  --bg:#0D1B2A;--bg2:#132338;--bg3:#1E3450;
+  --txt:#E2EAF4;--txt2:#7A9BBF;
+  --gold:#F59E0B;--gold2:#FCD34D;
+  --radius:14px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Space Grotesk',system-ui,sans-serif;color:var(--txt);font-size:16px}
+#app{height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--bg);border-bottom:1px solid var(--bg3);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:16px;font-weight:700;color:var(--blue2);letter-spacing:.02em}
+.topbar-xp{display:flex;align-items:center;gap:5px;background:var(--bg3);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--gold)}
+
+/* SCREENS */
+.screen{display:none;padding:18px;padding-bottom:48px}
+.screen.active{display:block}
+
+/* HOME */
+.home-hero{background:linear-gradient(135deg,var(--bg2),var(--bg3));border-radius:var(--radius);padding:24px 20px;margin-bottom:18px;text-align:center;border:1px solid var(--bg3)}
+.home-icon{font-size:56px;margin-bottom:12px}
+.home-title{font-size:22px;font-weight:700;color:var(--blue2);margin-bottom:6px}
+.home-sub{font-size:13px;color:var(--txt2);line-height:1.5}
+.xp-wrap{margin-bottom:18px}
+.xp-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-bottom:5px;font-weight:600}
+.xp-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:3px;transition:width .6s}
+.sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--txt2);margin-bottom:10px}
+.modules{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.mod-card{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .15s}
+.mod-card.unlocked{border-color:var(--blue)}
+.mod-card.done{border-color:var(--green);opacity:.85}
+.mod-icon{width:44px;height:44px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mod-info{flex:1}
+.mod-name{font-size:13px;font-weight:700;color:var(--blue2);margin-bottom:2px}
+.mod-desc{font-size:12px;color:var(--txt2);line-height:1.3}
+.mod-right{text-align:right;flex-shrink:0}
+.mod-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid var(--blue);color:var(--blue2);background:rgba(37,99,235,.1)}
+.mod-timer{font-size:10px;color:var(--txt2);margin-top:2px}
+
+/* SESSION */
+.sess-hdr{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.btn-back{background:var(--bg3);border:none;color:var(--blue2);width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.q-progress{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.q-pfill{height:100%;background:var(--blue);border-radius:3px;transition:width .4s}
+.hud-right{display:flex;align-items:center;gap:8px}
+.lives-wrap{display:flex;gap:3px}
+.heart{font-size:14px;transition:opacity .3s}
+.heart.lost{opacity:.15}
+
+/* TIMER */
+.timer-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:16px}
+.timer-ring{position:relative;width:72px;height:72px}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.timer-bg{stroke:var(--bg3)}
+.timer-fg{stroke:var(--blue2);transition:stroke-dashoffset .9s linear,stroke .3s}
+.timer-fg.warn{stroke:var(--orange2)}
+.timer-fg.urgent{stroke:var(--red2)}
+.timer-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:18px;font-weight:700;color:var(--txt)}
+.timer-num.warn{color:var(--orange2)}
+.timer-num.urgent{color:var(--red2)}
+
+/* LESSON CARD */
+.lesson-card{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.lesson-emoji{font-size:36px;text-align:center;margin-bottom:10px}
+.lesson-title{font-size:16px;font-weight:700;color:var(--blue2);margin-bottom:10px;text-align:center}
+.lesson-text{font-size:14px;line-height:1.7;color:var(--txt)}
+.lesson-text b{color:var(--gold2);font-weight:700}
+.lesson-text .rule{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.6}
+.lesson-text .example{background:rgba(37,99,235,.1);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:13px;color:var(--blue2)}
+
+/* QUESTION CARD */
+.q-card{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.q-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--txt2);margin-bottom:8px}
+.q-text{font-size:16px;font-weight:600;color:var(--txt);line-height:1.4}
+.q-math{font-size:20px;font-weight:700;color:var(--gold2);margin:8px 0;text-align:center;letter-spacing:.05em}
+
+/* MCQ */
+.mcq-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.mcq-btn{background:var(--bg2);border:1.5px solid var(--bg3);color:var(--txt);border-radius:var(--radius);padding:12px 16px;font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer;text-align:left;transition:border-color .1s,background .1s}
+.mcq-btn.correct{background:rgba(22,163,74,.2);border-color:var(--green2);color:var(--green2)}
+.mcq-btn.wrong{background:rgba(220,38,38,.2);border-color:var(--red2);color:var(--red2)}
+.mcq-btn:disabled{cursor:default}
+.mcq-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+
+/* MATCH */
+.match-wrap{margin-bottom:12px}
+.match-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.match-expr{background:var(--bg3);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--gold2);flex:1;text-align:center}
+.match-arrow{color:var(--txt2);font-size:18px}
+.match-select{flex:1;background:var(--bg2);border:1.5px solid var(--bg3);color:var(--txt);border-radius:8px;padding:8px;font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer}
+.match-select.correct{border-color:var(--green2);color:var(--green2)}
+.match-select.wrong{border-color:var(--red2);color:var(--red2)}
+
+/* INPUT */
+.input-wrap{display:flex;gap:8px;margin-bottom:12px}
+.num-input{flex:1;background:var(--bg3);border:1.5px solid var(--bg3);color:var(--txt);border-radius:var(--radius);padding:12px 14px;font-size:20px;font-weight:700;font-family:'Space Grotesk',sans-serif;text-align:center;transition:border-color .15s}
+.num-input:focus{outline:none;border-color:var(--blue)}
+.num-input.correct{border-color:var(--green2);background:rgba(22,163,74,.15);color:var(--green2)}
+.num-input.wrong{border-color:var(--red2);background:rgba(220,38,38,.15);color:var(--red2)}
+.btn-check{background:var(--blue);border:none;color:#fff;border-radius:var(--radius);padding:12px 18px;font-size:14px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer}
+.btn-check:disabled{opacity:.4;cursor:default}
+
+/* FEEDBACK */
+.feedback{border-radius:var(--radius);padding:12px 16px;margin-bottom:12px;display:none;animation:sUp .2s ease}
+@keyframes sUp{from{transform:translateY(6px);opacity:0}to{transform:translateY(0);opacity:1}}
+.feedback.ok{background:rgba(22,163,74,.2);border:1px solid var(--green2)}
+.feedback.ko{background:rgba(220,38,38,.2);border:1px solid var(--red2)}
+.feedback .fb-t{font-size:13px;font-weight:700;margin-bottom:2px}
+.feedback.ok .fb-t{color:var(--green2)}
+.feedback.ko .fb-t{color:var(--red2)}
+.feedback .fb-d{font-size:12px;color:var(--txt2);line-height:1.5}
+
+/* BUTTONS */
+.btn-next{display:none;width:100%;background:var(--bg3);border:1.5px solid var(--blue);color:var(--blue2);border-radius:var(--radius);padding:13px;font-size:14px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer;letter-spacing:.04em;margin-bottom:8px}
+.btn-primary{display:block;width:100%;background:var(--blue);border:none;color:#fff;border-radius:var(--radius);padding:14px;font-size:14px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer;margin-bottom:8px;text-align:center}
+.btn-secondary{display:block;width:100%;background:var(--bg2);border:1px solid var(--bg3);color:var(--txt2);border-radius:var(--radius);padding:12px;font-size:13px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;text-align:center;margin-bottom:8px}
+
+/* RESULTS */
+.res-hero{text-align:center;padding:20px 0 16px}
+.res-emblem{font-size:60px;margin-bottom:10px}
+.res-title{font-size:24px;font-weight:700;color:var(--blue2);margin-bottom:4px}
+.res-sub{font-size:13px;color:var(--txt2)}
+.enc-box{background:linear-gradient(135deg,rgba(37,99,235,.15),rgba(37,99,235,.05));border:1px solid rgba(96,165,250,.3);border-radius:var(--radius);padding:16px;margin-bottom:14px;text-align:center}
+.enc-star{font-size:32px;margin-bottom:6px}
+.enc-txt{font-size:14px;color:var(--txt);line-height:1.5}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:14px;text-align:center}
+.stat-val{font-size:28px;font-weight:700;color:var(--blue2)}
+.stat-lbl{font-size:11px;color:var(--txt2);margin-top:2px}
+.errors-recap{background:var(--bg2);border:1px solid var(--red2);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.errors-title{font-size:12px;font-weight:700;color:var(--red2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+.error-item{border-left:3px solid var(--red2);padding:6px 10px;margin-bottom:6px;border-radius:0 6px 6px 0;background:rgba(220,38,38,.1)}
+.error-q{font-size:12px;color:var(--txt)}
+.error-ans{font-size:12px;color:var(--green2);margin-top:2px}
+
+/* TIMEOUT OVERLAY */
+.timeout-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;text-align:center;padding:30px}
+.timeout-overlay.hidden{display:none}
+.timeout-icon{font-size:64px;margin-bottom:16px}
+.timeout-title{font-size:24px;font-weight:700;color:var(--red2);margin-bottom:8px}
+.timeout-msg{font-size:14px;color:var(--txt2);margin-bottom:24px;line-height:1.5}
+.timeout-btn{background:var(--blue);border:none;color:#fff;border-radius:var(--radius);padding:14px 32px;font-size:15px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer;margin-bottom:10px;width:100%;max-width:280px}
+.timeout-home{background:var(--bg2);border:1px solid var(--bg3);color:var(--txt2);border-radius:var(--radius);padding:12px 32px;font-size:14px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;width:100%;max-width:280px}
+
+/* FLASHCARD */
+.flashcard{background:var(--bg2);border:1.5px solid var(--blue);border-radius:var(--radius);padding:20px;margin-bottom:12px;text-align:center;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.flashcard.flipped{background:rgba(37,99,235,.1)}
+.fc-word{font-size:20px;font-weight:700;color:var(--blue2);margin-bottom:6px}
+.fc-tap{font-size:12px;color:var(--txt2)}
+.fc-def{display:none;font-size:14px;color:var(--txt);line-height:1.5;margin-top:8px}
+
+/* ORDERING */
+.order-wrap{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.order-item{background:var(--bg2);border:1.5px solid var(--bg3);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:grab}
+.order-item.dragging{opacity:.5;border-color:var(--blue)}
+.order-handle{color:var(--txt2);font-size:16px}
+.order-val{font-size:15px;font-weight:700;color:var(--gold2);flex:1;text-align:center}
+
+.toast{position:fixed;top:66px;left:50%;transform:translateX(-50%) translateY(-12px);background:var(--bg3);border:1px solid var(--blue);border-radius:20px;padding:6px 16px;font-size:13px;font-weight:700;color:var(--blue2);opacity:0;transition:all .3s;z-index:200;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">&#9651; Maths Quest</div>
+    <div class="topbar-xp">&#11088; <span id="xp-disp">0</span> XP</div>
+  </div>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="home-hero">
+      <div class="home-icon">&#9651;</div>
+      <div class="home-title">Priorites Operatoires</div>
+      <div class="home-sub">Maitrise les regles de calcul, les parentheses et le vocabulaire des maths !</div>
+    </div>
+    <div class="xp-wrap">
+      <div class="xp-labels"><span>Progression</span><span id="xp-label">0 / 600 XP</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="sec-title">Modules</div>
+    <div class="modules" id="modules-list"></div>
+    <button class="btn-secondary" id="btn-ranking">&#127942; Classement</button>
+  </div>
+
+  <!-- SESSION -->
+  <div id="screen-session" class="screen">
+    <div class="sess-hdr">
+      <button class="btn-back" id="btn-back">&#8592;</button>
+      <div class="q-progress"><div class="q-pfill" id="q-pfill" style="width:0%"></div></div>
+      <div class="hud-right">
+        <div class="lives-wrap" id="lives-wrap"></div>
+      </div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg width="72" height="72" viewBox="0 0 72 72">
+          <circle class="timer-bg" cx="36" cy="36" r="30"/>
+          <circle class="timer-fg" id="timer-fg" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timer-num">--</div>
+      </div>
+    </div>
+    <div id="session-content"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="res-hero">
+      <div class="res-emblem" id="res-emblem">&#127942;</div>
+      <div class="res-title" id="res-title">Bien joue !</div>
+      <div class="res-sub" id="res-sub"></div>
+    </div>
+    <div class="enc-box" id="enc-box">
+      <div class="enc-star" id="enc-star">&#11088;</div>
+      <div class="enc-txt" id="enc-txt"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-val" id="res-score">0</div><div class="stat-lbl">Points</div></div>
+      <div class="stat"><div class="stat-val" id="res-correct">0</div><div class="stat-lbl">Bonnes rep.</div></div>
+      <div class="stat"><div class="stat-val" id="res-time">0s</div><div class="stat-lbl">Temps restant</div></div>
+      <div class="stat"><div class="stat-val" id="res-xp">+0</div><div class="stat-lbl">XP gagnes</div></div>
+    </div>
+    <div id="res-errors"></div>
+    <button class="btn-primary" id="btn-retry">Recommencer</button>
+    <button class="btn-secondary" id="btn-home-res">Accueil</button>
+  </div>
+
+  <!-- RANKING -->
+  <div id="screen-ranking" class="screen">
+    <div class="sess-hdr">
+      <button class="btn-back" id="btn-rank-back">&#8592;</button>
+      <div style="font-size:14px;font-weight:700;color:var(--blue2)">&#127942; Classement</div>
+      <div></div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:16px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;color:var(--blue2);margin-bottom:12px;text-align:center">Les 5 meilleurs scores</div>
+      <div id="ranking-list"></div>
+    </div>
+    <button class="btn-secondary" id="btn-rank-home">Retour accueil</button>
+  </div>
+</div>
+
+<!-- TIMEOUT OVERLAY -->
+<div class="timeout-overlay hidden" id="timeout-overlay">
+  <div class="timeout-icon">&#9200;</div>
+  <div class="timeout-title">Temps ecoule !</div>
+  <div class="timeout-msg" id="timeout-msg">Tu n\'as pas reussi dans les temps.<br>Recommence - tu peux le faire !</div>
+  <button class="timeout-btn" id="timeout-retry">&#128260; Recommencer</button>
+  <button class="timeout-home" id="timeout-home">Accueil</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// MODULES DATA
+// ============================================================
+var MODULES = [
+{
+  id:'m1', name:'Module 1 - Sans parentheses',
+  icon:'&#10133;', desc:'Priorites: x et / avant + et -',
+  xpReward:80, timeLimit:120, lives:3,
+  steps:[
+    {type:'lesson', emoji:'&#128218;', title:'Les regles de priorite',
+     text:'Quand une expression n\'a <b>pas de parentheses</b>, on applique ces regles :<div class="rule">&#128311; Regle 1 : On effectue d\'abord les <b>multiplications et divisions</b>, puis les <b>additions et soustractions</b>.</div><div class="rule">&#128312; Regle 2 : Si une expression ne contient que des <b>multiplications</b> (ou que des <b>additions</b>), on peut calculer dans <b>n\'importe quel ordre</b> : c\'est la <b>commutativite</b>.</div><div class="rule">&#128313; Regle 3 : Si une expression a uniquement des multiplications ET des divisions (ou + et -), on calcule de <b>gauche a droite</b>.</div><div class="example">Exemple : 3 + 4 x 2 = 3 + 8 = 11 (pas 7 x 2 = 14 !)</div>'},
+    {type:'mcq', q:'Que calcule-t-on en premier dans : 5 + 3 x 4 ?',
+     choices:['5 + 3 = 8 en premier','3 x 4 = 12 en premier','On calcule de gauche a droite','Peu importe l\'ordre'],
+     answer:'3 x 4 = 12 en premier',
+     explain:'Les multiplications sont prioritaires sur les additions. Donc 3 x 4 = 12, puis 5 + 12 = 17.'},
+    {type:'calc', q:'Calcule : A = 7 + 4 x 8', answer:'39',
+     steps:['4 x 8 = 32','7 + 32 = 39'],
+     explain:'D\'abord 4 x 8 = 32 (priorite x), puis 7 + 32 = 39.'},
+    {type:'calc', q:'Calcule : B = 3 x 11 - 7 x 4', answer:'5',
+     steps:['3 x 11 = 33','7 x 4 = 28','33 - 28 = 5'],
+     explain:'D\'abord les deux multiplications : 3x11=33 et 7x4=28, puis 33-28=5.'},
+    {type:'calc', q:'Calcule : C = 37 - 6 x 5', answer:'7',
+     steps:['6 x 5 = 30','37 - 30 = 7'],
+     explain:'D\'abord 6 x 5 = 30, puis 37 - 30 = 7.'},
+    {type:'calc', q:'Calcule : D = 9 - 4 / 4', answer:'8',
+     steps:['4 / 4 = 1','9 - 1 = 8'],
+     explain:'D\'abord 4 / 4 = 1 (priorite /), puis 9 - 1 = 8.'},
+    {type:'calc', q:'Calcule : E = 32 / 4 - 2 + 7 x 3', answer:'27',
+     steps:['32 / 4 = 8','7 x 3 = 21','8 - 2 + 21 = 27'],
+     explain:'D\'abord 32/4=8 et 7x3=21, puis 8-2+21=27.'},
+    {type:'mcq', q:'Commutativite : 3 x 7 x 2 = ?',
+     choices:['42 (seule bonne reponse)','Ca depend de l\'ordre','21 x 2 = 42 seulement','6 x 7 = 42 seulement'],
+     answer:'42 (seule bonne reponse)',
+     explain:'La multiplication est commutative : 3x7x2 = 7x3x2 = 2x3x7 = 42, peu importe l\'ordre !'},
+    {type:'tf', q:'Dans 8 + 6 / 2, on calcule 8 + 6 = 14 en premier, puis 14 / 2 = 7.',
+     answer:false,
+     explain:'FAUX ! La division est prioritaire. On fait d\'abord 6 / 2 = 3, puis 8 + 3 = 11.'},
+    {type:'tf', q:'Dans une expression avec seulement des additions, on peut calculer dans n\'importe quel ordre.',
+     answer:true,
+     explain:'VRAI ! L\'addition est commutative : 3 + 7 + 5 = 7 + 3 + 5 = 5 + 3 + 7 = 15.'}
+  ]
+},
+{
+  id:'m2', name:'Module 2 - Avec parentheses',
+  icon:'&#128308;', desc:'Regles avec parentheses et crochets',
+  xpReward:100, timeLimit:150, lives:3,
+  steps:[
+    {type:'lesson', emoji:'&#128308;', title:'Les parentheses changent tout !',
+     text:'Les parentheses modifient l\'ordre des calculs :<div class="rule">&#128311; Regle 1 : On effectue <b>d\'abord les calculs entre parentheses</b>, avant toute autre operation.</div><div class="rule">&#128312; Regle 2 : S\'il y a des <b>parentheses dans des crochets</b> [ ( ) ], on commence par les <b>parentheses interieures</b>.</div><div class="rule">&#128313; Regle 3 : A l\'interieur des parentheses, les <b>regles de priorite normales s\'appliquent</b> (x et / avant + et -).</div><div class="example">Exemple : (3 + 4) x 2 = 7 x 2 = 14<br>Exemple : 5 - [4 - (2 + 1)] = 5 - [4 - 3] = 5 - 1 = 4</div>'},
+    {type:'mcq', q:'Que vaut (6 + 2) x 7 ?',
+     choices:['6 + 14 = 20','8 x 7 = 56','6 x 7 + 2 = 44','42 + 2 = 44'],
+     answer:'8 x 7 = 56',
+     explain:'Les parentheses d\'abord : 6 + 2 = 8, puis 8 x 7 = 56.'},
+    {type:'calc', q:'Calcule : M = (6 + 2) x 7', answer:'56',
+     steps:['6 + 2 = 8 (parentheses d\'abord)','8 x 7 = 56'],
+     explain:'Parentheses en premier : (6+2)=8, puis 8x7=56.'},
+    {type:'calc', q:'Calcule : N = 17 x (15 - 11)', answer:'68',
+     steps:['15 - 11 = 4 (parentheses d\'abord)','17 x 4 = 68'],
+     explain:'(15-11)=4 d\'abord, puis 17x4=68.'},
+    {type:'calc', q:'Calcule : A = 6 x (3 - 7)', answer:'-24',
+     steps:['3 - 7 = -4 (parentheses d\'abord)','6 x (-4) = -24'],
+     explain:'(3-7)=-4 d\'abord, puis 6x(-4)=-24.'},
+    {type:'calc', q:'Calcule : D = (13 - 7) / 2', answer:'3',
+     steps:['13 - 7 = 6 (parentheses d\'abord)','6 / 2 = 3'],
+     explain:'(13-7)=6 d\'abord, puis 6/2=3.'},
+    {type:'mcq', q:'Que vaut 5 - [4 - (2 + 1)] ?',
+     choices:['5 - 4 - 2 + 1 = 0','5 - [4 - 3] = 5 - 1 = 4','5 - [2 + 1 - 4] = 5 + 1 = 6','5 - 4 - 3 = -2'],
+     answer:'5 - [4 - 3] = 5 - 1 = 4',
+     explain:'Parentheses interieures d\'abord : (2+1)=3, puis [4-3]=1, puis 5-1=4.'},
+    {type:'calc', q:'Calcule : E = 5 - [4 - (2 + 1)]', answer:'4',
+     steps:['(2 + 1) = 3 (parentheses interieures)','[4 - 3] = 1 (crochets)','5 - 1 = 4'],
+     explain:'Parentheses interieures en premier, puis crochets, puis le reste.'},
+    {type:'calc', q:'Calcule : F = (3 + 5 x 7) / 2 + 1', answer:'20',
+     steps:['5 x 7 = 35 (priorite dans la parenthese)','3 + 35 = 38','38 / 2 = 19','19 + 1 = 20'],
+     explain:'Dans la parenthese : x d\'abord (5x7=35), puis +. Ensuite / puis +.'},
+    {type:'tf', q:'(5 + 3) x 2 = 5 + 3 x 2 = 11',
+     answer:false,
+     explain:'FAUX ! (5+3)x2 = 8x2 = 16 MAIS 5+3x2 = 5+6 = 11. Les parentheses changent le resultat !'},
+    {type:'tf', q:'Dans [6 - (2 + 1)], on commence par calculer (2 + 1) = 3.',
+     answer:true,
+     explain:'VRAI ! On commence toujours par les parentheses les plus interieures.'}
+  ]
+},
+{
+  id:'m3', name:'Module 3 - Vocabulaire',
+  icon:'&#128218;', desc:'Termes, facteurs, quotients...',
+  xpReward:80, timeLimit:90, lives:3,
+  steps:[
+    {type:'lesson', emoji:'&#128219;', title:'Le vocabulaire des operations',
+     text:'Chaque operation a son propre vocabulaire :<div class="rule">&#10133; <b>Addition</b> : 5 + 3 = 8<br>Les nombres 5 et 3 sont des <b>termes</b>. Le resultat 8 est la <b>somme</b>.</div><div class="rule">&#10134; <b>Soustraction</b> : 9 - 4 = 5<br>Le resultat 5 est la <b>difference</b>.</div><div class="rule">&#10005; <b>Multiplication</b> : 6 x 4 = 24<br>Les nombres 6 et 4 sont des <b>facteurs</b>. Le resultat 24 est le <b>produit</b>.</div><div class="rule">&#247; <b>Division</b> : 15 / 3 = 5<br>15 est le <b>dividende</b>, 3 est le <b>diviseur</b>, 5 est le <b>quotient</b>.</div>'},
+    {type:'flashcard', word:'Somme', def:'Resultat d\'une addition.\nEx : dans 5 + 3 = 8, la somme est 8.\nLes nombres 5 et 3 sont les termes.'},
+    {type:'flashcard', word:'Difference', def:'Resultat d\'une soustraction.\nEx : dans 9 - 4 = 5, la difference est 5.'},
+    {type:'flashcard', word:'Produit', def:'Resultat d\'une multiplication.\nEx : dans 6 x 4 = 24, le produit est 24.\nLes nombres 6 et 4 sont les facteurs.'},
+    {type:'flashcard', word:'Quotient', def:'Resultat d\'une division.\nEx : dans 15 / 3 = 5, le quotient est 5.\n15 est le dividende, 3 est le diviseur.'},
+    {type:'flashcard', word:'Terme', def:'Chacun des nombres d\'une addition.\nEx : dans 5 + 3 + 7, les termes sont 5, 3 et 7.'},
+    {type:'flashcard', word:'Facteur', def:'Chacun des nombres d\'une multiplication.\nEx : dans 6 x 4 x 2, les facteurs sont 6, 4 et 2.'},
+    {type:'flashcard', word:'Dividende', def:'Le nombre qu\'on divise dans une division.\nEx : dans 15 / 3, le dividende est 15.'},
+    {type:'flashcard', word:'Diviseur', def:'Le nombre par lequel on divise.\nEx : dans 15 / 3, le diviseur est 3.'},
+    {type:'mcq', q:'Dans 7 x 5 = 35, comment appelle-t-on 35 ?',
+     choices:['La somme','Le quotient','Le produit','La difference'],
+     answer:'Le produit',
+     explain:'35 est le resultat d\'une multiplication : c\'est le produit. 7 et 5 sont les facteurs.'},
+    {type:'mcq', q:'Dans 24 / 6 = 4, quel est le diviseur ?',
+     choices:['24','6','4','La difference'],
+     answer:'6',
+     explain:'Dans une division, le diviseur est le nombre par lequel on divise. Ici c\'est 6. 24 est le dividende, 4 est le quotient.'},
+    {type:'mcq', q:'Dans 12 + 8 = 20, comment appelle-t-on 12 et 8 ?',
+     choices:['Des facteurs','Des quotients','Des termes','Des dividendes'],
+     answer:'Des termes',
+     explain:'Dans une addition, les nombres qu\'on additionne sont appeles les termes. Le resultat (20) est la somme.'},
+    {type:'mcq', q:'Le resultat d\'une soustraction s\'appelle...',
+     choices:['La somme','La difference','Le produit','Le quotient'],
+     answer:'La difference',
+     explain:'La difference est le resultat d\'une soustraction. Ex : 9 - 4 = 5, la difference est 5.'},
+    {type:'mcq', q:'Dans 36 / 9, quel est le dividende ?',
+     choices:['9','4','36','Le quotient'],
+     answer:'36',
+     explain:'Le dividende est le nombre qu\'on divise. Ici c\'est 36. 9 est le diviseur, et 36/9=4 est le quotient.'},
+    {type:'mcq', q:'Le nombre par lequel on divise s\'appelle...',
+     choices:['Le dividende','Le quotient','Le diviseur','Le facteur'],
+     answer:'Le diviseur',
+     explain:'Le diviseur est le nombre par lequel on divise. Dans 20 / 4 = 5, le diviseur est 4.'}
+  ]
+},
+{
+  id:'m4', name:'Module 4 - Calculs avances',
+  icon:'&#9881;', desc:'Expressions complexes et defis',
+  xpReward:120, timeLimit:180, lives:3,
+  steps:[
+    {type:'lesson', emoji:'&#9881;', title:'Tout mettre ensemble',
+     text:'Rappel des 3 niveaux de priorite :<div class="rule"><b>Niveau 1 (prioritaire)</b> : Parentheses ( ) et crochets [ ]<br>On commence toujours par l\'interieur.</div><div class="rule"><b>Niveau 2</b> : Multiplications x et Divisions /<br>Avant les additions et soustractions.</div><div class="rule"><b>Niveau 3</b> : Additions + et Soustractions -<br>En dernier, de gauche a droite.</div><div class="example">Exemple complet :<br>O = (3,5 + 6,5) x (14 - 9,5)<br>= 10 x 4,5 = 45</div>'},
+    {type:'calc', q:'Calcule : O = (3.5 + 6.5) x (14 - 9.5)', answer:'45',
+     steps:['3.5 + 6.5 = 10','14 - 9.5 = 4.5','10 x 4.5 = 45'],
+     explain:'Les deux parentheses d\'abord, puis la multiplication.'},
+    {type:'calc', q:'Calcule : P = (18 - 11) x (5 + 9)', answer:'98',
+     steps:['18 - 11 = 7','5 + 9 = 14','7 x 14 = 98'],
+     explain:'Les deux parentheses d\'abord, puis 7 x 14 = 98.'},
+    {type:'calc', q:'Calcule : x = 132 - 11 x 10 + 4 x 2.5', answer:'32',
+     steps:['11 x 10 = 110','4 x 2.5 = 10','132 - 110 + 10 = 32'],
+     explain:'D\'abord les multiplications, puis les additions/soustractions de gauche a droite.'},
+    {type:'calc', q:'Calcule : C = (3 + 5) x (9 - 7)', answer:'16',
+     steps:['3 + 5 = 8','9 - 7 = 2','8 x 2 = 16'],
+     explain:'Les deux parentheses d\'abord, puis 8 x 2 = 16.'},
+    {type:'match',
+     q:'Relie chaque expression a son resultat :',
+     pairs:[
+       {expr:'(5+5) x (5+5)', result:'100'},
+       {expr:'5 x (5-5+5)', result:'25'},
+       {expr:'5 + (5+5) x 5', result:'55'},
+       {expr:'(5+5) x (5/5)', result:'10'}
+     ]},
+    {type:'mcq', q:'Que vaut (3,5 + 6,5) x (14 - 9,5) ?',
+     choices:['3,5 + 6,5 x 14 - 9,5 = 84,5','10 x 4,5 = 45','(3,5 x 14) + (6,5 - 9,5) = 46','10 x 14 - 9,5 = 130,5'],
+     answer:'10 x 4,5 = 45',
+     explain:'Parentheses d\'abord : (3,5+6,5)=10 et (14-9,5)=4,5, puis 10 x 4,5 = 45.'},
+    {type:'tf', q:'F = (3 + 5 x 7) / 2 + 1 = (8 x 7) / 2 + 1 = 29',
+     answer:false,
+     explain:'FAUX ! A l\'interieur de la parenthese, x est prioritaire. Donc 5x7=35 d\'abord, puis 3+35=38, puis 38/2=19, puis 19+1=20.'},
+    {type:'calc', q:'Calcule : z = 120 - 4 x 5 - 7 x 8 + 54 + 9', answer:'107',
+     steps:['4 x 5 = 20','7 x 8 = 56','120 - 20 - 56 + 54 + 9 = 107'],
+     explain:'D\'abord les multiplications (4x5=20, 7x8=56), puis de gauche a droite.'},
+    {type:'mcq', q:'Pourquoi 3 x 7 x 2 = 2 x 7 x 3 ?',
+     choices:['Par hasard','Par la commutativite de la multiplication','Par les parentheses','C\'est faux'],
+     answer:'Par la commutativite de la multiplication',
+     explain:'La multiplication est commutative : on peut changer l\'ordre des facteurs sans changer le produit.'}
+  ]
+},
+{
+  id:'m5', name:'Module 5 - Defi chrono',
+  icon:'&#9203;', desc:'10 calculs en 2 minutes - tes meilleurs scores',
+  xpReward:150, timeLimit:120, lives:3,
+  steps:[
+    {type:'lesson', emoji:'&#128293;', title:'Defi chrono !',
+     text:'Tu as <b>2 minutes</b> pour faire 10 calculs.<br><br>Rappelle-toi :<div class="rule">1. Parentheses en premier</div><div class="rule">2. x et / avant + et -</div><div class="rule">3. Gauche a droite si meme priorite</div><br>Bonne chance !'},
+    {type:'calc', q:'7 + 4 x 8 = ?', answer:'39', steps:['4x8=32','7+32=39'], explain:'x avant +.'},
+    {type:'calc', q:'37 - 6 x 5 = ?', answer:'7', steps:['6x5=30','37-30=7'], explain:'x avant -.'},
+    {type:'calc', q:'(6 + 2) x 7 = ?', answer:'56', steps:['6+2=8','8x7=56'], explain:'Parentheses d\'abord.'},
+    {type:'calc', q:'17 x (15 - 11) = ?', answer:'68', steps:['15-11=4','17x4=68'], explain:'Parentheses d\'abord.'},
+    {type:'calc', q:'32 / 4 - 2 + 7 x 3 = ?', answer:'27', steps:['32/4=8','7x3=21','8-2+21=27'], explain:'/ et x d\'abord.'},
+    {type:'calc', q:'(13 - 7) / 2 = ?', answer:'3', steps:['13-7=6','6/2=3'], explain:'Parentheses d\'abord.'},
+    {type:'calc', q:'5 - [4 - (2 + 1)] = ?', answer:'4', steps:['2+1=3','4-3=1','5-1=4'], explain:'Parentheses interieures d\'abord.'},
+    {type:'calc', q:'3 x 11 - 7 x 4 = ?', answer:'5', steps:['3x11=33','7x4=28','33-28=5'], explain:'Les deux x d\'abord.'},
+    {type:'calc', q:'(18 - 11) x (5 + 9) = ?', answer:'98', steps:['18-11=7','5+9=14','7x14=98'], explain:'Les deux parentheses d\'abord.'},
+    {type:'calc', q:'9 x 4 / 2 - 5 x 2 = ?', answer:'8', steps:['9x4=36','36/2=18','5x2=10','18-10=8'], explain:'x et / de gauche a droite, puis -.'}
+  ]
+}
+];
+
+// ============================================================
+// ENCOURAGEMENTS
+// ============================================================
+var ENC={
+  perfect:[
+    {star:'&#127942;',txt:'Parfait ! Aucune erreur et dans les temps ! Tu es un crack des maths !'},
+    {star:'&#11088;',txt:'Incroyable ! 100% correct ! Continue comme ca et tu vas dominer les controles !'},
+    {star:'&#128293;',txt:'Feu ! Score parfait ! Tu maitrises les priorites operatoires comme un pro !'}
+  ],
+  good:[
+    {star:'&#128512;',txt:'Bien joue ! Tu connais bien les regles. Encore un peu d\'entrainement et ce sera parfait !'},
+    {star:'&#128170;',txt:'Bon travail ! Tu progresses. Relis tes erreurs et recommence !'},
+    {star:'&#128077;',txt:'C\'est bien ! Tu es sur la bonne voie. Un peu plus de vitesse et tu y es !'}
+  ],
+  low:[
+    {star:'&#127807;',txt:'C\'est un debut ! Relis la lecon et recommence. Tu vas y arriver !'},
+    {star:'&#128161;',txt:'Ne te decourage pas ! Regarde tes erreurs et recommence. Chaque essai compte !'},
+    {star:'&#128260;',txt:'Courage ! Les priorites operatoires ca s\'apprend. Relis les regles et retente !'}
+  ]
+};
+function getEnc(ok,tot){
+  var p=tot>0?ok/tot:0;
+  var b=p>=1?ENC.perfect:p>=0.6?ENC.good:ENC.low;
+  return b[Math.floor(Math.random()*b.length)];
+}
+
+// ============================================================
+// STATE
+// ============================================================
+var st={xp:0,done:{}};
+function loadSt(){try{var s=JSON.parse(localStorage.getItem('mq-st')||'{}');st=Object.assign({xp:0,done:{}},s);}catch(e){}}
+function saveSt(){localStorage.setItem('mq-st',JSON.stringify(st));}
+function loadRank(){try{return JSON.parse(localStorage.getItem('mq-rank')||'[]');}catch(e){return[];}}
+function saveRank(r){localStorage.setItem('mq-rank',JSON.stringify(r));}
+function addRank(score,mod,time){
+  var r=loadRank();
+  r.push({score:score,mod:mod,time:time,date:new Date().toLocaleDateString('fr-FR')});
+  r.sort(function(a,b){return b.score-a.score;});
+  saveRank(r.slice(0,5));
+}
+function renderRank(id){
+  var r=loadRank();var el=document.getElementById(id);if(!el)return;
+  if(!r.length){el.innerHTML='<div style="text-align:center;color:var(--txt2);font-size:13px;padding:8px">Aucun score</div>';return;}
+  var m=['&#129351;','&#129352;','&#129353;','4','5'];
+  el.innerHTML='';
+  r.forEach(function(e,i){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;margin-bottom:6px;background:var(--bg3)';
+    row.innerHTML='<span style="font-size:16px">'+m[i]+'</span><div style="flex:1"><div style="font-size:12px;font-weight:700;color:var(--blue2)">'+e.mod+'</div><div style="font-size:11px;color:var(--txt2)">'+e.date+' - '+e.time+'s restant</div></div><div style="font-size:16px;font-weight:700;color:var(--gold)">'+e.score+' pts</div>';
+    el.appendChild(row);
+  });
+}
+
+// ============================================================
+// ENGINE
+// ============================================================
+var cur={module:null,steps:[],idx:0,score:0,correct:0,lives:3,answered:false,errors:[],timeLeft:0,startTime:0};
+var timerIv=null;
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');document.getElementById('app').scrollTop=0;}
+function goHome(){stopTimer();showScreen('screen-home');renderHome();}
+
+function stopTimer(){if(timerIv){clearInterval(timerIv);timerIv=null;}}
+
+function renderHome(){
+  document.getElementById('xp-disp').textContent=st.xp;
+  var pct=Math.min(100,Math.round((st.xp/600)*100));
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-label').textContent=st.xp+' / 600 XP';
+  var list=document.getElementById('modules-list');list.innerHTML='';
+  MODULES.forEach(function(m){
+    var done=!!st.done[m.id];
+    var card=document.createElement('div');card.className='mod-card '+(done?'done':'unlocked');
+    card.innerHTML='<div class="mod-icon">'+m.icon+'</div><div class="mod-info"><div class="mod-name">'+m.name+'</div><div class="mod-desc">'+m.desc+'</div></div><div class="mod-right"><div class="mod-badge">'+(done?'&#10003;':'&#9201; '+Math.floor(m.timeLimit/60)+'min')+'</div><div class="mod-timer">3 vies</div></div>';
+    card.addEventListener('click',function(){startModule(m);});
+    list.appendChild(card);
+  });
+}
+
+function startModule(m){
+  stopTimer();
+  cur.module=m;cur.steps=m.steps.slice();
+  cur.idx=0;cur.score=0;cur.correct=0;
+  cur.lives=m.lives||3;cur.answered=false;cur.errors=[];
+  cur.timeLeft=m.timeLimit;cur.startTime=cur.timeLeft;
+  document.getElementById('timeout-overlay').classList.add('hidden');
+  showScreen('screen-session');
+  renderLives();
+  startTimer();
+  renderStep();
+}
+
+function startTimer(){
+  stopTimer();
+  updateTimerUI();
+  timerIv=setInterval(function(){
+    cur.timeLeft--;
+    updateTimerUI();
+    if(cur.timeLeft<=0){stopTimer();onTimeout();}
+  },1000);
+}
+
+function updateTimerUI(){
+  var t=cur.timeLeft;var total=cur.startTime;
+  var pct=total>0?t/total:0;
+  var circ=188.5;
+  var offset=circ*(1-pct);
+  var fg=document.getElementById('timer-fg');
+  var num=document.getElementById('timer-num');
+  if(fg){fg.style.strokeDashoffset=offset;fg.className='timer-fg'+(t<=10?' urgent':t<=30?' warn':'');}
+  if(num){num.textContent=t;num.className='timer-num'+(t<=10?' urgent':t<=30?' warn':'');}
+}
+
+function onTimeout(){
+  document.getElementById('timeout-msg').innerHTML='Tu as manque de temps !<br>Tu as eu <b>'+cur.correct+' bonne(s) reponse(s)</b>.<br>Recommence - tu peux le faire !';
+  document.getElementById('timeout-overlay').classList.remove('hidden');
+}
+
+function advance(){cur.idx++;document.getElementById('app').scrollTop=0;renderStep();}
+
+function renderLives(){
+  var w=document.getElementById('lives-wrap');w.innerHTML='';
+  for(var i=0;i<(cur.module?cur.module.lives:3);i++){
+    var h=document.createElement('span');h.className='heart';h.innerHTML='&#10084;';w.appendChild(h);
+  }
+}
+function loseLife(){
+  cur.lives=Math.max(0,cur.lives-1);
+  var hh=document.querySelectorAll('.heart');
+  for(var i=hh.length-1;i>=0;i--){if(!hh[i].classList.contains('lost')){hh[i].classList.add('lost');break;}}
+  if(cur.lives<=0){stopTimer();setTimeout(function(){onTimeout();},600);}
+}
+
+function renderStep(){
+  var total=cur.steps.length;
+  document.getElementById('q-pfill').style.width=Math.round((cur.idx/total)*100)+'%';
+  if(cur.idx>=total){endSession();return;}
+  var step=cur.steps[cur.idx];cur.answered=false;
+  var c=document.getElementById('session-content');
+  while(c.firstChild)c.removeChild(c.firstChild);
+  var map={lesson:doLesson,calc:doCalc,mcq:doMCQ,tf:doTF,flashcard:doFlashcard,match:doMatch};
+  if(map[step.type])map[step.type](step,c);
+}
+
+function mkBtn(html,cls,fn){var b=document.createElement('button');b.className=cls;b.innerHTML=html;b.addEventListener('click',fn);return b;}
+function mkFB(c){var fb=document.createElement('div');fb.className='feedback';c.appendChild(fb);return fb;}
+function showFB(fb,ok,msg){fb.className='feedback '+(ok?'ok':'ko');fb.innerHTML='<div class="fb-t">'+(ok?'&#10003; Correct !':'&#10007; Pas tout a fait...')+'</div><div class="fb-d">'+(msg||'')+'</div>';}
+function mkNext(c){var b=mkBtn('Continuer &#8594;','btn-next',advance);b.style.display='none';c.appendChild(b);return b;}
+
+// LESSON
+function doLesson(s,c){
+  var card=document.createElement('div');card.className='lesson-card';
+  card.innerHTML='<div class="lesson-emoji">'+s.emoji+'</div><div class="lesson-title">'+s.title+'</div><div class="lesson-text">'+s.text+'</div>';
+  c.appendChild(card);
+  c.appendChild(mkBtn('C\'est compris ! &#8594;','btn-primary',advance));
+}
+
+// CALC (input numerique)
+function doCalc(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-badge">&#9651; Calcul</div><div class="q-text">'+s.q+'</div>';
+  c.appendChild(qc);
+  // Steps hint
+  if(s.steps&&s.steps.length){
+    var hint=document.createElement('div');hint.style.cssText='font-size:11px;color:var(--txt2);margin-bottom:10px;text-align:center';hint.textContent='Ecris le resultat ('+s.steps.length+' etapes)';c.appendChild(hint);
+  }
+  var wrap=document.createElement('div');wrap.className='input-wrap';
+  var inp=document.createElement('input');
+  inp.type='number';inp.className='num-input';inp.placeholder='?';
+  inp.setAttribute('autocomplete','off');inp.setAttribute('inputmode','numeric');
+  var fb=mkFB(c);var nb=mkNext(c);
+  function doCheck(){
+    if(cur.answered)return;
+    var v=inp.value.trim();if(v==='')return;
+    cur.answered=true;cb.disabled=true;
+    var ok=(parseFloat(v)===parseFloat(s.answer));
+    inp.classList.add(ok?'correct':'wrong');
+    if(!ok){loseLife();cur.errors.push({q:s.q,ans:s.answer,steps:s.steps});}
+    else{cur.score+=15;cur.correct++;}
+    // Show steps
+    var detail=s.explain||'';
+    if(s.steps&&s.steps.length){detail='<b>Etapes :</b><br>'+s.steps.map(function(st,i){return (i+1)+'. '+st;}).join('<br>')+'<br>'+detail;}
+    showFB(fb,ok,detail);nb.style.display='block';
+  }
+  var cb=mkBtn('OK','btn-check',doCheck);
+  wrap.appendChild(inp);wrap.appendChild(cb);c.appendChild(wrap);c.appendChild(fb);c.appendChild(nb);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')doCheck();});
+  setTimeout(function(){inp.focus();},50);
+}
+
+// MCQ
+function doMCQ(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-badge">&#10067; QCM</div><div class="q-text">'+s.q+'</div>';
+  c.appendChild(qc);
+  var grid=document.createElement('div');grid.className='mcq-grid';
+  var fb=mkFB(c);var nb=mkNext(c);var btns=[];
+  shuffle(s.choices.slice()).forEach(function(ch){
+    var b=document.createElement('button');b.className='mcq-btn';b.textContent=ch;
+    b.addEventListener('click',function(){
+      if(cur.answered)return;cur.answered=true;
+      btns.forEach(function(x){x.disabled=true;});
+      var ok=(ch===s.answer);b.classList.add(ok?'correct':'wrong');
+      if(!ok){btns.forEach(function(x){if(x.textContent===s.answer)x.classList.add('correct');});loseLife();cur.errors.push({q:s.q,ans:s.answer});}
+      else{cur.score+=10;cur.correct++;}
+      showFB(fb,ok,s.explain);nb.style.display='block';
+    });
+    btns.push(b);grid.appendChild(b);
+  });
+  c.insertBefore(grid,fb);
+}
+
+// TRUE/FALSE
+function doTF(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-badge">&#10003;&#10007; VRAI ou FAUX</div><div class="q-text">'+s.q+'</div>';
+  c.appendChild(qc);
+  var grid=document.createElement('div');grid.className='mcq-2col';
+  var fb=mkFB(c);var nb=mkNext(c);var btns=[];
+  [['VRAI',true],['FAUX',false]].forEach(function(pair){
+    var b=document.createElement('button');b.className='mcq-btn';b.textContent=pair[0];
+    b.addEventListener('click',function(){
+      if(cur.answered)return;cur.answered=true;
+      btns.forEach(function(x){x.disabled=true;});
+      var ok=(pair[1]===s.answer);b.classList.add(ok?'correct':'wrong');
+      if(!ok){btns.forEach(function(x){if((x.textContent==='VRAI')===s.answer)x.classList.add('correct');});loseLife();cur.errors.push({q:s.q,ans:s.answer?'VRAI':'FAUX'});}
+      else{cur.score+=10;cur.correct++;}
+      showFB(fb,ok,s.explain);nb.style.display='block';
+    });
+    btns.push(b);grid.appendChild(b);
+  });
+  c.insertBefore(grid,fb);
+}
+
+// FLASHCARD
+function doFlashcard(s,c){
+  var hint=document.createElement('div');hint.style.cssText='font-size:11px;color:var(--txt2);margin-bottom:8px;text-align:center';hint.textContent='Flashcard - Appuie pour voir la definition';
+  c.appendChild(hint);
+  var card=document.createElement('div');card.className='flashcard';
+  var defHtml=s.def.replace(/\n/g,'<br>');
+  card.innerHTML='<div class="fc-word">'+s.word+'</div><div class="fc-tap">Appuie pour voir la definition</div><div class="fc-def">'+defHtml+'</div>';
+  c.appendChild(card);
+  var nb=mkBtn('Suivant &#8594;','btn-primary',advance);nb.style.display='none';c.appendChild(nb);
+  card.addEventListener('click',function(){
+    card.classList.toggle('flipped');
+    if(card.classList.contains('flipped')){
+      card.querySelector('.fc-tap').style.display='none';
+      card.querySelector('.fc-def').style.display='block';
+      nb.style.display='block';
+    }
+  });
+}
+
+// MATCH (relier)
+function doMatch(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-badge">&#8596; RELIER</div><div class="q-text">'+s.q+'</div>';
+  c.appendChild(qc);
+  var wrap=document.createElement('div');wrap.className='match-wrap';
+  var results=s.pairs.map(function(p){return p.result;});
+  var shuffledRes=shuffle(results.slice());
+  var selects=[];
+  s.pairs.forEach(function(p,i){
+    var row=document.createElement('div');row.className='match-row';
+    var expr=document.createElement('div');expr.className='match-expr';expr.textContent=p.expr;
+    var arr=document.createElement('div');arr.className='match-arrow';arr.innerHTML='&#8594;';
+    var sel=document.createElement('select');sel.className='match-select';
+    var defOpt=document.createElement('option');defOpt.value='';defOpt.textContent='?';sel.appendChild(defOpt);
+    shuffledRes.forEach(function(r){var opt=document.createElement('option');opt.value=r;opt.textContent=r;sel.appendChild(opt);});
+    selects.push({sel:sel,correct:p.result});
+    row.appendChild(expr);row.appendChild(arr);row.appendChild(sel);
+    wrap.appendChild(row);
+  });
+  c.appendChild(wrap);
+  var fb=mkFB(c);var nb=mkNext(c);
+  c.appendChild(mkBtn('Verifier','btn-check',function(){
+    if(cur.answered)return;cur.answered=true;
+    var ok=true;var wrong=0;
+    selects.forEach(function(item){
+      var v=item.sel.value;var correct=(v===item.correct);
+      item.sel.classList.add(correct?'correct':'wrong');item.sel.disabled=true;
+      if(!correct){ok=false;wrong++;}
+    });
+    if(ok){cur.score+=20;cur.correct++;showFB(fb,true,'Parfait ! Toutes les expressions sont correctement reliees !');}
+    else{loseLife();cur.errors.push({q:s.q,ans:'Voir les corrections en rouge/vert'});showFB(fb,false,wrong+' erreur(s). Les bonnes reponses sont affichees en vert.');}
+    nb.style.display='block';
+  }));
+  c.appendChild(fb);c.appendChild(nb);
+}
+
+// END SESSION
+function endSession(){
+  stopTimer();
+  var m=cur.module;
+  var xpG=Math.round(m.xpReward*(cur.lives>0?1:0.5));
+  st.xp+=xpG;st.done[m.id]=true;saveSt();
+  addRank(cur.score,m.name,cur.timeLeft);
+  var qCount=cur.steps.filter(function(s){return s.type!=='lesson'&&s.type!=='flashcard';}).length;
+  var enc=getEnc(cur.correct,qCount);
+  document.getElementById('enc-star').innerHTML=enc.star;
+  document.getElementById('enc-txt').textContent=enc.txt;
+  document.getElementById('res-emblem').innerHTML=cur.correct>=qCount*0.8?'&#127942;':'&#128170;';
+  document.getElementById('res-title').textContent=cur.score>=80?'Excellent !':cur.score>=40?'Bien joue !':'Continue !';
+  document.getElementById('res-sub').textContent='+'+xpG+' XP gagnes';
+  document.getElementById('res-score').textContent=cur.score;
+  document.getElementById('res-correct').textContent=cur.correct+'/'+qCount;
+  document.getElementById('res-time').textContent=cur.timeLeft+'s';
+  document.getElementById('res-xp').textContent='+'+xpG;
+  var errEl=document.getElementById('res-errors');errEl.innerHTML='';
+  if(cur.errors.length>0){
+    var recap=document.createElement('div');recap.className='errors-recap';
+    recap.innerHTML='<div class="errors-title">&#128204; A revoir ('+cur.errors.length+' erreur'+(cur.errors.length>1?'s':'')+')</div>';
+    cur.errors.forEach(function(e){
+      var item=document.createElement('div');item.className='error-item';
+      var stepsHtml='';
+      if(e.steps&&e.steps.length){stepsHtml='<div style="font-size:11px;color:var(--txt2);margin-top:3px">Etapes : '+e.steps.join(' → ')+'</div>';}
+      item.innerHTML='<div class="error-q">'+e.q+'</div><div class="error-ans">&#10003; Reponse : <b>'+e.ans+'</b></div>'+stepsHtml;
+      recap.appendChild(item);
+    });
+    errEl.appendChild(recap);
+  }
+  showScreen('screen-results');
+}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded',function(){
+  loadSt();renderHome();
+  document.getElementById('btn-back').addEventListener('click',goHome);
+  document.getElementById('btn-ranking').addEventListener('click',function(){renderRank('ranking-list');showScreen('screen-ranking');});
+  document.getElementById('btn-rank-back').addEventListener('click',goHome);
+  document.getElementById('btn-rank-home').addEventListener('click',goHome);
+  document.getElementById('btn-retry').addEventListener('click',function(){startModule(cur.module);});
+  document.getElementById('btn-home-res').addEventListener('click',goHome);
+  document.getElementById('timeout-retry').addEventListener('click',function(){document.getElementById('timeout-overlay').classList.add('hidden');startModule(cur.module);});
+  document.getElementById('timeout-home').addEventListener('click',function(){document.getElementById('timeout-overlay').classList.add('hidden');goHome();});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+});
+</script>
+</body>
+</html>
